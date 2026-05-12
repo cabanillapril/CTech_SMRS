@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMRS — Student Monitoring & Recording System</title>
+  <link rel="stylesheet" href="style.css" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet" />
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark"><i class="ph ph-graduation-cap"></i></div>
+      <div class="logo-text">
+        <span class="logo-title">CTech SMRS</span>
+        <span class="logo-sub">v1.0</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">MAIN</div>
+      <a href="#" class="nav-item active" data-page="dashboard" onclick="showPage('dashboard', this)">
+        <span class="nav-icon"><i class="ph ph-squares-four"></i></span> Dashboard
+      </a>
+      <a href="#" class="nav-item" data-page="students" onclick="showPage('students', this)">
+        <span class="nav-icon"><i class="ph ph-users"></i></span> Students
+      </a>
+      <a href="#" class="nav-item" data-page="deficiencies" onclick="showPage('deficiencies', this)">
+        <span class="nav-icon"><i class="ph ph-warning-circle"></i></span> Deficiencies
+      </a>
+      <a href="#" class="nav-item" data-page="grades" onclick="showPage('grades', this)">
+        <span class="nav-icon"><i class="ph ph-file-text"></i></span> Grades
+      </a>
+
+      <div class="nav-section-label" style="margin-top:2rem;">RECORDS</div>
+      <a href="#" class="nav-item" data-page="curriculum" onclick="showPage('curriculum', this)">
+        <span class="nav-icon"><i class="ph ph-books"></i></span> Curriculum
+      </a>
+      <a href="#" class="nav-item" data-page="reports" onclick="showPage('reports', this)">
+        <span class="nav-icon"><i class="ph ph-chart-bar"></i></span> Reports
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="user-avatar">A</div>
+        <div class="user-info">
+          <span class="user-name">Admin</span>
+          <span class="user-role">Registrar</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="menu-btn" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="topbar-search">
+        <span class="search-icon"><i class="ph ph-magnifying-glass"></i></span>
+        <input type="text" placeholder="Search by name or student ID…" id="globalSearch"
+          oninput="handleGlobalSearch(this.value)" />
+      </div>
+      <div class="topbar-right">
+        <div class="notif-btn">
+          <span><i class="ph ph-bell"></i></span>
+          <span class="notif-badge">3</span>
+        </div>
+        <div class="school-badge">A.Y. 2025–2026</div>
+      </div>
+    </header>
+
+    <!-- ===================== PAGES ======================= -->
+
+    <!-- DASHBOARD PAGE -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-subtitle">Overview of student records and academic standing</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost">Export</button>
+          <button class="btn btn-primary"
+            onclick="showPage('students', document.querySelector('[data-page=students]')); openModal('addStudentModal')">+
+            Add Student</button>
+        </div>
+      </div>
+
+      <!-- STATS GRID -->
+      <div class="stats-grid">
+        <div class="stat-card stat-blue">
+          <div class="stat-top">
+            <span class="stat-label">Total Students</span>
+            <span class="stat-icon"><i class="ph ph-users"></i></span>
+          </div>
+          <div class="stat-value" id="stat-students">1,248</div>
+          <div class="stat-change positive">↑ 4.2% this semester</div>
+        </div>
+        <div class="stat-card stat-green">
+          <div class="stat-top">
+            <span class="stat-label">Active Enrolled</span>
+            <span class="stat-icon"><i class="ph ph-file-text"></i></span>
+          </div>
+          <div class="stat-value" id="stat-active">1,102</div>
+          <div class="stat-change positive">↑ 2.1% vs last sem</div>
+        </div>
+        <div class="stat-card stat-orange">
+          <div class="stat-top">
+            <span class="stat-label">With Deficiencies</span>
+            <span class="stat-icon"><i class="ph ph-warning-circle"></i></span>
+          </div>
+          <div class="stat-value" id="stat-deficiencies">87</div>
+          <div class="stat-change negative">↑ 12 new this month</div>
+        </div>
+
+      </div>
+
+      <!-- CHARTS ROW -->
+      <div class="charts-row">
+        <div class="chart-card wide">
+          <div class="chart-header">
+            <span class="chart-title">Enrollment by Year Level</span>
+            <div class="chart-legend">
+              <span class="legend-dot blue"></span>1st Year
+              <span class="legend-dot green"></span>2nd Year
+              <span class="legend-dot orange"></span>3rd Year
+              <span class="legend-dot red"></span>4th Year
+            </div>
+          </div>
+          <div class="bar-chart">
+            <div class="bar-group">
+              <div class="bar-label">BSIT</div>
+              <div class="bars">
+                <div class="bar b1" style="--h:75%"></div>
+                <div class="bar b2" style="--h:62%"></div>
+                <div class="bar b3" style="--h:50%"></div>
+                <div class="bar b4" style="--h:38%"></div>
+              </div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-label">BSMAT</div>
+              <div class="bars">
+                <div class="bar b1" style="--h:88%"></div>
+                <div class="bar b2" style="--h:70%"></div>
+                <div class="bar b3" style="--h:55%"></div>
+                <div class="bar b4" style="--h:44%"></div>
+              </div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-label">2-Year Programs</div>
+              <div class="bars">
+                <div class="bar b1" style="--h:60%"></div>
+                <div class="bar b2" style="--h:50%"></div>
+
+              </div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-label">1-Year Programs
+              </div>
+              <div class="bars">
+                <div class="bar b1" style="--h:65%"></div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card narrow">
+          <div class="chart-header"><span class="chart-title">Status Breakdown</span></div>
+          <div class="donut-wrap">
+            <svg viewBox="0 0 120 120" class="donut-svg">
+              <circle cx="60" cy="60" r="46" fill="none" stroke="var(--border)" stroke-width="16" />
+              <circle cx="60" cy="60" r="46" fill="none" stroke="var(--accent-blue)" stroke-width="16"
+                stroke-dasharray="200 89" stroke-dashoffset="0" class="donut-seg" />
+              <circle cx="60" cy="60" r="46" fill="none" stroke="var(--accent-green)" stroke-width="16"
+                stroke-dasharray="50 239" stroke-dashoffset="-200" class="donut-seg" />
+              <circle cx="60" cy="60" r="46" fill="none" stroke="var(--accent-orange)" stroke-width="16"
+                stroke-dasharray="39 250" stroke-dashoffset="-250" class="donut-seg" />
+
+            </svg>
+            <div class="donut-center">
+              <span class="donut-num">1,248</span>
+              <span class="donut-lbl">Total</span>
+            </div>
+          </div>
+          <div class="donut-legend">
+            <div class="dl-item"><span class="dl-dot"
+                style="background:var(--accent-blue)"></span><span>Enrolled</span><b>90%</b></div>
+            <div class="dl-item"><span class="dl-dot"
+                style="background:var(--accent-green)"></span><span>Irregular</span><b>7%</b></div>
+            <div class="dl-item"><span class="dl-dot"
+                style="background:var(--accent-orange)"></span><span>Deficient</span><b>3%</b></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECENT ACTIVITY -->
+      <div class="section-card">
+        <div class="section-card-header">
+          <span class="section-card-title">Recent Activity</span>
+          <a href="#" class="view-all">View all →</a>
+        </div>
+        <div class="activity-list" id="recentActivityList">
+        </div>
+      </div>
+    </div>
+
+    <!-- STUDENTS PAGE -->
+    <div class="page" id="page-students">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Students</h1>
+          <p class="page-subtitle">Manage and view all student records</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost">Import CSV</button>
+          <button class="btn btn-primary" onclick="openModal('addStudentModal')">+ New Student</button>
+        </div>
+      </div>
+
+      <!-- FILTER BAR -->
+      <div class="filter-bar">
+        <div class="search-field">
+          <span><i class="ph ph-magnifying-glass"></i></span>
+          <input type="text" placeholder="Name or Student ID…" id="studentSearch"
+            oninput="filterStudents(this.value)" />
+        </div>
+        <select class="filter-select" id="filterCourse">
+          <option value="">All Courses</option>
+          <option>Bachelor of Science in Industrial Technology</option>
+          <option>Bachelor of Science in Mechatronics and Automation Technology</option>
+          <option>Two-Year Technical Major in Automotive Technology</option>
+          <option>Two-Year Technical Major in Electronics Technology</option>
+          <option>Two-Year Technical Major in Electrical Technology</option>
+          <option>One-Year Automechanics</option>
+          <option>One-Year Practical Electricity</option>
+          <option>One-Year Radio Mechanics</option>
+          <option>One-Year Welding</option>
+        </select>
+        <select class="filter-select" id="filterYear">
+          <option value="">All Year Levels</option>
+          <option>1st Year</option>
+          <option>2nd Year</option>
+          <option>3rd Year</option>
+          <option>4th Year</option>
+        </select>
+        <select class="filter-select" id="filterStatus">
+          <option value="">All Status</option>
+          <option>Regular</option>
+          <option>Irregular</option>
+          <option>Graduated</option>
+        </select>
+        <button class="btn btn-ghost" onclick="filterStudents('')">Reset</button>
+      </div>
+
+      <!-- STUDENTS TABLE -->
+      <div class="table-card">
+        <table class="data-table" id="studentTable">
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Name</th>
+              <th>Course & Section</th>
+              <th>Year Level</th>
+              <th>GWA</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="studentTableBody">
+          </tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <span class="table-count">Showing <b>6</b> of <b>1,248</b> students</span>
+        <div class="pagination">
+          <button class="page-btn">‹</button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn">2</button>
+          <button class="page-btn">3</button>
+          <span>…</span>
+          <button class="page-btn">52</button>
+          <button class="page-btn">›</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEFICIENCIES PAGE -->
+    <div class="page" id="page-deficiencies">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Deficiencies</h1>
+          <p class="page-subtitle">Track and manage student academic deficiencies</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary" onclick="openModal('addDeficiencyModal')">+ Record Deficiency</button>
+        </div>
+      </div>
+
+      <div class="def-stats">
+        <div class="def-stat-card">
+          <span class="def-stat-num" id="def-stat-total" style="color:var(--accent-orange)">87</span>
+          <span class="def-stat-lbl">Total Active</span>
+        </div>
+        <div class="def-stat-card">
+          <span class="def-stat-num" id="def-stat-inc" style="color:var(--accent-red)">24</span>
+          <span class="def-stat-lbl">Incomplete</span>
+        </div>
+        <div class="def-stat-card">
+          <span class="def-stat-num" id="def-stat-fail" style="color:var(--accent-blue)">45</span>
+          <span class="def-stat-lbl">Failed Subjects</span>
+        </div>
+        <div class="def-stat-card">
+          <span class="def-stat-num" id="def-stat-res" style="color:var(--accent-green)">18</span>
+          <span class="def-stat-lbl">Resolved</span>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Student Name</th>
+              <th>Subject</th>
+              <th>Type</th>
+              <th>Semester</th>
+              <th>Deadline</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="deficienciesTableBody">
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- GRADES PAGE -->
+    <div class="page" id="page-grades">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Grades</h1>
+          <p class="page-subtitle">View and manage student grade records</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost">Export Grades</button>
+          <button class="btn btn-primary" onclick="openModal('addGradeModal')">+ Add Grade</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="search-field">
+          <span><i class="ph ph-magnifying-glass"></i></span>
+          <input type="text" placeholder="Search student…" />
+        </div>
+        <select class="filter-select">
+          <option>1st Semester 2025–2026</option>
+          <option>2nd Semester 2025–2026</option>
+          <option>Summer 2025</option>
+        </select>
+        <select class="filter-select">
+          <option>All Courses</option>
+          <option>BSCS</option>
+          <option>BSIT</option>
+          <option>BSED</option>
+          <option>BSBA</option>
+        </select>
+      </div>
+
+      <div class="table-card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Name</th>
+              <th>Subject Code</th>
+              <th>Subject Name</th>
+              <th>Units</th>
+              <th>Midterm</th>
+              <th>Finals</th>
+              <th>Final Grade</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody id="gradesTableBody">
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CURRICULUM PAGE -->
+    <div class="page" id="page-curriculum">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Curriculum</h1>
+          <p class="page-subtitle">Program curricula and subject structures</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary" onclick="openModal('addSubjectModal')">+ Add Subject</button>
+        </div>
+      </div>
+
+      <div class="curriculum-tabs">
+        <button class="curr-tab active" onclick="switchCurrTab(this, 'bsit')">BS Industrial Tech</button>
+        <button class="curr-tab" onclick="switchCurrTab(this, 'bsmat')">BS Mechatronics</button>
+        <button class="curr-tab" onclick="switchCurrTab(this, 'two-year')">Two-Year Programs</button>
+        <button class="curr-tab" onclick="switchCurrTab(this, 'one-year')">One-Year Programs</button>
+      </div>
+
+      <div class="curr-grid" id="currContent">
+        <div class="curr-year-card">
+          <div class="curr-year-header">1st Year — 1st Semester</div>
+          <div class="curr-subjects">
+            <div class="curr-subj"><span class="subj-code">CS 101</span><span class="subj-name">Introduction to
+                Computing</span><span class="subj-units">3 units</span></div>
+            <div class="curr-subj"><span class="subj-code">Math 101</span><span class="subj-name">Calculus I</span><span
+                class="subj-units">3 units</span></div>
+            <div class="curr-subj"><span class="subj-code">Eng 101</span><span class="subj-name">Technical
+                Writing</span><span class="subj-units">3 units</span></div>
+            <div class="curr-subj"><span class="subj-code">PE 1</span><span class="subj-name">Physical Education
+                1</span><span class="subj-units">2 units</span></div>
+          </div>
+        </div>
+        <div class="curr-year-card">
+          <div class="curr-year-header">1st Year — 2nd Semester</div>
+          <div class="curr-subjects">
+            <div class="curr-subj"><span class="subj-code">CS 102</span><span class="subj-name">Programming
+                Fundamentals</span><span class="subj-units">3 units</span></div>
+            <div class="curr-subj"><span class="subj-code">Math 102</span><span class="subj-name">Calculus
+                II</span><span class="subj-units">3 units</span></div>
+            <div class="curr-subj"><span class="subj-code">Sci 101</span><span class="subj-name">Natural Science
+                I</span><span class="subj-units">3 units</span></div>
+            <div class="curr-subj"><span class="subj-code">PE 2</span><span class="subj-name">Physical Education
+                2</span><span class="subj-units">2 units</span></div>
+          </div>
+        </div>
+        <div class="curr-year-card">
+          <div class="curr-year-header">2nd Year — 1st Semester</div>
+          <div class="curr-subjects">
+            <div class="curr-subj"><span class="subj-code">CS 201</span><span class="subj-name">Data
+                Structures</span><span class="subj-units">3 units</span></div>
+            <div class="curr-subj"><span class="subj-code">CS 202</span><span class="subj-name">Discrete
+                Mathematics</span><span class="subj-units">3 units</span></div>
+            <div class="curr-subj"><span class="subj-code">CS 203</span><span class="subj-name">Computer
+                Organization</span><span class="subj-units">3 units</span></div>
+          </div>
+        </div>
+        <div class="curr-year-card">
+          <div class="curr-year-header">2nd Year — 2nd Semester</div>
+          <div class="curr-subjects">
+            <div class="curr-subj"><span class="subj-code">CS 204</span><span class="subj-name">Object-Oriented
+                Programming</span><span class="subj-units">3 units</span></div>
+            <div class="curr-subj"><span class="subj-code">CS 205</span><span class="subj-name">Database
+                Management</span><span class="subj-units">3 units</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS PAGE -->
+    <div class="page" id="page-reports">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Reports</h1>
+          <p class="page-subtitle">Generate and download academic reports</p>
+        </div>
+      </div>
+      <div class="reports-grid">
+        <div class="report-card" onclick="openModal('reportModal')">
+          <div class="report-icon" style="background:var(--accent-blue)20;color:var(--accent-blue)"><i
+              class="ph ph-users"></i></div>
+          <div class="report-info">
+            <div class="report-title">Enrollment Report</div>
+            <div class="report-desc">Total enrolled students by course and year level</div>
+          </div>
+          <button class="btn btn-ghost sm">Generate</button>
+        </div>
+        <div class="report-card" onclick="openModal('reportModal')">
+          <div class="report-icon" style="background:var(--accent-orange)20;color:var(--accent-orange)"><i
+              class="ph ph-warning-circle"></i></div>
+          <div class="report-info">
+            <div class="report-title">Deficiency Report</div>
+            <div class="report-desc">List of students with active deficiencies</div>
+          </div>
+          <button class="btn btn-ghost sm">Generate</button>
+        </div>
+        <div class="report-card" onclick="openModal('reportModal')">
+          <div class="report-icon" style="background:var(--accent-green)20;color:var(--accent-green)"><i
+              class="ph ph-file-text"></i></div>
+          <div class="report-info">
+            <div class="report-title">Grade Summary</div>
+            <div class="report-desc">Semester grade averages per course section</div>
+          </div>
+          <button class="btn btn-ghost sm">Generate</button>
+        </div>
+      </div>
+    </div>
+
+  </main><!-- end main -->
+
+  <!-- ===================== MODALS ===================== -->
+
+  <!-- STUDENT PROFILE MODAL -->
+  <div class="modal-overlay" id="studentProfileModal">
+    <div class="modal large">
+      <div class="modal-header">
+        <div class="modal-profile-top">
+          <div class="profile-avatar" id="profileAvatar">JD</div>
+          <div>
+            <h2 class="modal-title" id="profileName">Dela Cruz, Juan</h2>
+            <span class="id-cell" id="profileId">2024-00123</span>
+            <span class="status-badge regular" id="profileStatus">Regular</span>
+          </div>
+        </div>
+        <button class="modal-close" onclick="closeModal('studentProfileModal')">✕</button>
+      </div>
+      <div class="modal-tabs">
+        <button class="modal-tab active" onclick="switchTab(this, 'info')">Information</button>
+        <button class="modal-tab" onclick="switchTab(this, 'grades-tab')">Grades</button>
+        <button class="modal-tab" onclick="switchTab(this, 'defic-tab')">Deficiencies</button>
+        <button class="modal-tab" onclick="switchTab(this, 'curriculum-tab')">Curriculum</button>
+      </div>
+      <div class="modal-body">
+
+        <!-- INFO TAB -->
+        <div class="modal-tab-content active" id="tab-info">
+          <div class="info-grid">
+            <div class="info-section">
+              <div class="info-section-title">Personal Information</div>
+              <div class="info-row"><span class="info-label">Full Name</span><span class="info-value">Juan Dela
+                  Cruz</span></div>
+              <div class="info-row"><span class="info-label">Date of Birth</span><span class="info-value">March 12,
+                  2004</span></div>
+              <div class="info-row"><span class="info-label">Gender</span><span class="info-value">Male</span></div>
+              <div class="info-row"><span class="info-label">Contact No.</span><span class="info-value">+63 912 345
+                  6789</span></div>
+              <div class="info-row"><span class="info-label">Email</span><span
+                  class="info-value">juan.delacruz@email.com</span></div>
+            </div>
+            <div class="info-section">
+              <div class="info-section-title">Academic Information</div>
+              <div class="info-row"><span class="info-label">Course</span><span class="info-value">Bachelor of Science
+                  in Computer Science</span></div>
+              <div class="info-row"><span class="info-label">Year Level</span><span class="info-value">2nd Year</span>
+              </div>
+              <div class="info-row"><span class="info-label">Section</span><span class="info-value">BSCS 2-A</span>
+              </div>
+              <div class="info-row"><span class="info-label">Curriculum</span><span class="info-value">BSCS 2022
+                  Curriculum</span></div>
+              <div class="info-row"><span class="info-label">GWA</span><span class="info-value gwa good">1.75</span>
+              </div>
+            </div>
+            <div class="info-section full-width">
+              <div class="info-section-title">Address</div>
+              <div class="info-row"><span class="info-label">Street</span><span class="info-value">123 Rizal Street,
+                  Barangay San Antonio</span></div>
+              <div class="info-row"><span class="info-label">City/Municipality</span><span class="info-value">Quezon
+                  City</span></div>
+              <div class="info-row"><span class="info-label">Province</span><span class="info-value">Metro Manila</span>
+              </div>
+              <div class="info-row"><span class="info-label">ZIP Code</span><span class="info-value">1100</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GRADES TAB -->
+        <div class="modal-tab-content" id="tab-grades-tab">
+          <div class="mini-filter-bar">
+            <select class="filter-select sm">
+              <option>1st Semester 2025–2026</option>
+              <option>2nd Semester 2025–2026</option>
+            </select>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Subject</th>
+                <th>Units</th>
+                <th>Grade</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>CS 201</td>
+                <td>Data Structures</td>
+                <td>3</td>
+                <td class="gwa good">1.75</td>
+                <td><span class="status-badge regular">Passed</span></td>
+              </tr>
+              <tr>
+                <td>CS 202</td>
+                <td>Discrete Mathematics</td>
+                <td>3</td>
+                <td class="gwa good">2.00</td>
+                <td><span class="status-badge regular">Passed</span></td>
+              </tr>
+              <tr>
+                <td>Math 201</td>
+                <td>Calculus II</td>
+                <td>3</td>
+                <td class="gwa average">2.25</td>
+                <td><span class="status-badge regular">Passed</span></td>
+              </tr>
+              <tr>
+                <td>GE 1</td>
+                <td>Understanding the Self</td>
+                <td>3</td>
+                <td class="gwa good">1.50</td>
+                <td><span class="status-badge regular">Passed</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="gwa-summary">GWA this semester: <strong class="gwa good">1.75</strong></div>
+        </div>
+
+        <!-- DEFICIENCIES TAB -->
+        <div class="modal-tab-content" id="tab-defic-tab">
+          <p class="empty-state">✓ No active deficiencies for this student.</p>
+        </div>
+
+        <!-- CURRICULUM TAB -->
+        <div class="modal-tab-content" id="tab-curriculum-tab">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <p style="color:var(--text-muted); font-size:0.85rem; margin: 0;" id="currChecklistTitle">BSCS 2022
+              Curriculum — Checklist</p>
+            <button class="btn btn-ghost sm" id="customizeCurrBtn" onclick="toggleCustomizeCurr()"
+              style="display: none;">
+              <i class="ph ph-pencil-simple"></i> Customize
+            </button>
+          </div>
+          <div class="checklist" id="studentCurriculumList">
+            <div class="checklist-item done"><span class="chk"><i class="ph ph-check"></i></span><span>CS 101 — Intro to
+                Computing</span><span class="chk-grade">1.75</span><button class="icon-btn danger remove-subj-btn"
+                style="display:none; margin-left:8px;" onclick="this.parentElement.remove()"><i
+                  class="ph ph-minus-circle"></i></button></div>
+            <div class="checklist-item done"><span class="chk"><i class="ph ph-check"></i></span><span>Math 101 —
+                Calculus I</span><span class="chk-grade">2.00</span><button class="icon-btn danger remove-subj-btn"
+                style="display:none; margin-left:8px;" onclick="this.parentElement.remove()"><i
+                  class="ph ph-minus-circle"></i></button></div>
+            <div class="checklist-item done"><span class="chk"><i class="ph ph-check"></i></span><span>Eng 101 —
+                Technical Writing</span><span class="chk-grade">1.50</span><button
+                class="icon-btn danger remove-subj-btn" style="display:none; margin-left:8px;"
+                onclick="this.parentElement.remove()"><i class="ph ph-minus-circle"></i></button></div>
+            <div class="checklist-item current"><span class="chk">→</span><span>CS 201 — Data Structures</span><span
+                class="chk-grade">In Progress</span><button class="icon-btn danger remove-subj-btn"
+                style="display:none; margin-left:8px;" onclick="this.parentElement.remove()"><i
+                  class="ph ph-minus-circle"></i></button></div>
+            <div class="checklist-item pending"><span class="chk">○</span><span>CS 301 — Algorithm Design</span><span
+                class="chk-grade">—</span><button class="icon-btn danger remove-subj-btn"
+                style="display:none; margin-left:8px;" onclick="this.parentElement.remove()"><i
+                  class="ph ph-minus-circle"></i></button></div>
+            <div class="checklist-item pending"><span class="chk">○</span><span>CS 401 — Software
+                Engineering</span><span class="chk-grade">—</span><button class="icon-btn danger remove-subj-btn"
+                style="display:none; margin-left:8px;" onclick="this.parentElement.remove()"><i
+                  class="ph ph-minus-circle"></i></button></div>
+          </div>
+          <button class="btn btn-ghost sm" id="addCurrSubjBtn"
+            style="display:none; width: 100%; margin-top: 10px; border-style: dashed; justify-content: center; opacity: 0.8;"
+            onclick="alert('Open Subject Picker...')">
+            <i class="ph ph-plus"></i> Add Subject
+          </button>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('studentProfileModal')">Close</button>
+        <button class="btn btn-primary" onclick="openModal('editStudentModal'); closeModal('studentProfileModal')">Edit
+          Record</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD STUDENT MODAL -->
+  <div class="modal-overlay" id="addStudentModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Add New Student</h2>
+        <button class="modal-close" onclick="closeModal('addStudentModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Student ID</label>
+            <input type="text" class="form-input" placeholder="e.g. 2025-00001" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            <input type="text" class="form-input" id="std_last_name" placeholder="Dela Cruz" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            <input type="text" class="form-input" id="std_first_name" placeholder="Juan" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Middle Name</label>
+            <input type="text" class="form-input" id="std_middle_name" placeholder="(optional)" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date of Birth</label>
+            <input type="date" class="form-input" id="std_dob" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Gender</label>
+            <select class="form-input" id="std_gender">
+              <option value="">Select…</option>
+              <option>Male</option>
+              <option>Female</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contact Number</label>
+            <input type="text" class="form-input" id="std_contact" placeholder="+63 9XX XXX XXXX" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-input" id="std_email" placeholder="email@example.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Program</label>
+            <select class="form-input" id="std_program">
+              <option value="">Select…</option>
+              <option>Bachelor of Science in Industrial Technology</option>
+              <option>Bachelor of Science in Mechatronics and Automation Technology</option>
+              <option>Two-Year Technical Major in Automotive Technology</option>
+              <option>Two-Year Technical Major in Electronics Technology</option>
+              <option>Two-Year Technical Major in Electrical Technology</option>
+              <option>One-Year Automechanics</option>
+              <option>One-Year Practical Electricity</option>
+              <option>One-Year Radio Mechanics</option>
+              <option>One-Year Welding</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Year Level</label>
+            <select class="form-input" id="std_year">
+              <option value="">Select…</option>
+              <option>1st Year</option>
+              <option>2nd Year</option>
+              <option>3rd Year</option>
+              <option>4th Year</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Section</label>
+            <input type="text" class="form-input" id="std_section" placeholder="e.g. 1-A" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select class="form-input" id="std_status">
+              <option>Regular</option>
+              <option>Irregular</option>
+            </select>
+          </div>
+          <div class="form-group full-span">
+            <label class="form-label">Complete Address</label>
+            <textarea class="form-input" id="std_address" rows="2" placeholder="Street, Barangay, City, Province, ZIP"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('addStudentModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveStudent()">Save Student</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD DEFICIENCY MODAL -->
+  <div class="modal-overlay" id="addDeficiencyModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Record Deficiency</h2>
+        <button class="modal-close" onclick="closeModal('addDeficiencyModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Student ID</label>
+            <input type="text" class="form-input" id="def_std_id" placeholder="Search student ID…" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Student Name</label>
+            <input type="text" class="form-input" id="def_std_name" placeholder="Auto-filled" readonly />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subject Code</label>
+            <input type="text" class="form-input" id="def_subj_code" placeholder="e.g. Math 101" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subject Name</label>
+            <input type="text" class="form-input" id="def_subj_name" placeholder="e.g. Calculus I" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Deficiency Type</label>
+            <select class="form-input" id="def_type">
+              <option value="">Select…</option>
+              <option>Incomplete</option>
+              <option>Failed</option>
+              <option>Dropped</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Semester</label>
+            <select class="form-input" id="def_semester">
+              <option>1st Semester 2025–2026</option>
+              <option>2nd Semester 2025–2026</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Resolution Deadline</label>
+            <input type="date" class="form-input" id="def_deadline" />
+          </div>
+          <div class="form-group full-span">
+            <label class="form-label">Remarks</label>
+            <textarea class="form-input" id="def_remarks" rows="2" placeholder="Additional notes…"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('addDeficiencyModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveDeficiency()">Record Deficiency</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENERIC RESOLVE MODAL -->
+  <div class="modal-overlay" id="resolveModal">
+    <div class="modal narrow">
+      <div class="modal-header">
+        <h2 class="modal-title">Resolve Deficiency</h2>
+        <button class="modal-close" onclick="closeModal('resolveModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--text-muted);margin-bottom:1.5rem;">Mark this deficiency as resolved and record the outcome
+          grade.</p>
+        <div class="form-group">
+          <label class="form-label">Resolution Grade</label>
+          <input type="text" class="form-input" placeholder="e.g. 2.00" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Resolution Date</label>
+          <input type="date" class="form-input" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Notes</label>
+          <textarea class="form-input" rows="2" placeholder="Resolution notes…"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('resolveModal')">Cancel</button>
+        <button class="btn btn-primary">Mark Resolved</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD GRADE MODAL -->
+  <div class="modal-overlay" id="addGradeModal">
+    <div class="modal narrow">
+      <div class="modal-header">
+        <h2 class="modal-title">Add Grade</h2>
+        <button class="modal-close" onclick="closeModal('addGradeModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Student ID</label>
+          <input type="text" class="form-input" id="gradeStudentId" placeholder="e.g. 2025-00001" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subject Code</label>
+          <input type="text" class="form-input" id="gradeSubjCode" placeholder="e.g. CS 101" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Final Grade</label>
+          <input type="text" class="form-input" id="gradeValue" placeholder="e.g. 1.75" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('addGradeModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveGrade()">Save Grade</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORT MODAL -->
+  <div class="modal-overlay" id="reportModal">
+    <div class="modal narrow">
+      <div class="modal-header">
+        <h2 class="modal-title">Generate Report</h2>
+        <button class="modal-close" onclick="closeModal('reportModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Semester</label>
+          <select class="form-input">
+            <option>1st Semester 2025–2026</option>
+            <option>2nd Semester 2025–2026</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Format</label>
+          <select class="form-input">
+            <option>PDF</option>
+            <option>Excel (.xlsx)</option>
+            <option>CSV</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('reportModal')">Cancel</button>
+        <button class="btn btn-primary">Download</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
